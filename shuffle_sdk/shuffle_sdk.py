@@ -754,7 +754,7 @@ class AppBase:
                             url, 
                             headers=headers, 
                             json=action_result, 
-                            timeout=10, 
+                            timeout=60, 
                             verify=False, 
                             proxies=self.proxy_config,
                     )
