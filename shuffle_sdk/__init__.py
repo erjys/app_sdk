@@ -1,7 +1,9 @@
 # __init__.py
-from .shuffle_sdk import AppBase, csv_parse
+# Prefer the renamed module (app_base) but fall back to shuffle_sdk for legacy.
+try:
+    from .app_base import AppBase, csv_parse  # type: ignore
+except ImportError:
+    from .shuffle_sdk import AppBase, csv_parse
 
-__all__ = ["AppBase", "csv_parse"]  # Define the public API of your package
-
-#print("Initializing shuffle_sdk package...")
+__all__ = ["AppBase", "csv_parse"]
 __version__ = '0.0.26'

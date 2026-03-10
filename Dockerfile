@@ -19,5 +19,18 @@ COPY --from=builder /install /usr/local
 COPY requirements.txt /requirements.txt
 RUN pip3 install -r /requirements.txt --verbose --progress-bar=off 
 
-COPY shuffle_sdk/__init__.py /app/walkoff_app_sdk/__init__.py
+RUN mkdir -p /app/walkoff_app_sdk
 COPY shuffle_sdk/shuffle_sdk.py /app/walkoff_app_sdk/app_base.py
+COPY shuffle_sdk/shuffle_sdk.py /app/walkoff_app_sdk/shuffle_sdk.py
+# Create __init__.py that prefers app_base but falls back to shuffle_sdk for legacy
+RUN echo "try:" > /app/walkoff_app_sdk/__init__.py && \
+    echo "    from .app_base import AppBase, csv_parse  # type: ignore" >> /app/walkoff_app_sdk/__init__.py && \
+    echo "except ImportError:" >> /app/walkoff_app_sdk/__init__.py && \
+    echo "    from .shuffle_sdk import AppBase, csv_parse" >> /app/walkoff_app_sdk/__init__.py && \
+    echo "__all__ = [\"AppBase\", \"csv_parse\"]" >> /app/walkoff_app_sdk/__init__.py && \
+    echo "__version__ = '0.0.26'" >> /app/walkoff_app_sdk/__init__.py
+
+# Set PYTHONPATH to ensure walkoff_app_sdk can be imported
+ENV PYTHONPATH=/app
+
+WORKDIR /app
